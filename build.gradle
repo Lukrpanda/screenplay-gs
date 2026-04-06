@@ -1,0 +1,53 @@
+plugins {
+    id "net.serenity-bdd.serenity-gradle-plugin" version "5.2.4"
+    id 'java'
+    id 'eclipse'
+    id 'idea'
+}
+
+defaultTasks 'clean','test','aggregate'
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    slf4jVersion = '1.7.30'
+    serenityCoreVersion = '5.2.4'
+    junitVersion = '6.0.3'
+    assertJVersion = '3.24.2'
+    logbackVersion = '1.2.10'
+}
+
+dependencies {
+
+    testImplementation "net.serenity-bdd:serenity-core:${serenityCoreVersion}",
+                "net.serenity-bdd:serenity-junit5:${serenityCoreVersion}",
+                "net.serenity-bdd:serenity-screenplay:${serenityCoreVersion}",
+                "net.serenity-bdd:serenity-ensure:${serenityCoreVersion}",
+                "net.serenity-bdd:serenity-screenplay-webdriver:${serenityCoreVersion}",
+                "net.serenity-bdd:serenity-cucumber:${serenityCoreVersion}", // <-- AÑADIDO: El traductor de Serenity con Cucumber
+                "org.junit.jupiter:junit-jupiter-api:${junitVersion}",
+                "org.assertj:assertj-core:${assertJVersion}",
+                "ch.qos.logback:logback-classic:${logbackVersion}",
+                "junit:junit:4.13.2", // <-- AÑADIDO: Necesario para usar @RunWith
+                "io.cucumber:cucumber-junit:7.20.1" // <-- AÑADIDO: Necesario para usar @CucumberOptions
+                
+    testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine:${junitVersion}",
+                    "org.junit.vintage:junit-vintage-engine:${junitVersion}" 
+                // <-- AÑADIDO: Permite que JUnit 5 ejecute pruebas de JUnit 4
+
+                implementation "net.serenity-bdd:serenity-rest-assured:${serenityCoreVersion}"
+    implementation "net.serenity-bdd:serenity-screenplay-rest:${serenityCoreVersion}"
+    
+}
+
+test {
+    useJUnitPlatform()
+    testLogging.showStandardStreams = true
+    systemProperties System.getProperties()
+}
+
+gradle.startParameter.continueOnFailure = true
+
+test.finalizedBy(aggregate)
